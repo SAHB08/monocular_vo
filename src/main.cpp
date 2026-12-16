@@ -68,5 +68,23 @@ int main()
     cout << "Path: " << frames[0].path << endl;
 
 
+    for (const Frame& f : frames)
+    {
+        cv::Mat img = cv::imread(f.path);
+        if (img.empty())
+        {
+            cerr << "ERROR LOADING IMAGE: " << f.path << "POSSIBLY CORRUPTERD" << endl;
+            return -1;
+        }
+
+        cv::imshow("Dataset Viewer", img);
+        int key = cv::waitKey(30);
+        if (key == 27)
+        {
+            break;
+        }
+    }
+    
+
     return 0;
 }
