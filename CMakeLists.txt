@@ -6,5 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenCV REQUIRED)
 
-add_executable(test_opencv src/main.cpp)
+add_executable(test_opencv src/main.cpp src/dataset_loader.cpp)
+
+target_include_directories(test_opencv PRIVATE include)
+
 target_link_libraries(test_opencv PRIVATE ${OpenCV_LIBS})
+
+

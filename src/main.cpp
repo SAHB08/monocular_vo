@@ -5,80 +5,57 @@
 #include <string>
 #include <vector>
 #include <iomanip>
-
-using namespace std;
-
-struct Frame
-{
-    double timestamp;
-    string path;
-};
-
-vector<Frame> loadFrames(const string& datasetDir)
-{
-    
-    ifstream file(datasetDir + "/rgb.txt");
-    if (file.is_open())
-    {
-        vector<Frame> frames;
-        string line;
-
-        while(getline(file, line))
-        {
-            if (line.empty() || line[0] == '#')
-            {
-                continue;
-            }
-
-            istringstream iss(line);
-            double ts;
-            string relPath;
-            iss >> ts >> relPath;
-
-            Frame f;
-
-            f.timestamp = ts;
-            f.path = datasetDir + "/" + relPath;
-            frames.push_back(f);
-        }
-        return frames;
-    }
-    else
-    {
-        cerr << "Failed to open file..." << endl;
-        return {};
-    }
-}
+#include "dataset_loader.h"
 
 int main()
 {
-    string datasetDir = "/home/hept/datasets/rgbd_dataset_freiburg1_xyz";
-    vector<Frame> frames = loadFrames(datasetDir);
+    std::string datasetDir = "/home/hept/datasets/rgbd_dataset_freiburg1_xyz";
+    
+    int64 start = 0;
+    int64 end = 0;
+    double time_elapsed = 0.0;
 
-    cout << "Number of frames loaded: " << frames.size() << endl << endl;
+    DatasetLoader loader(datasetDir);
 
-    if (frames.empty())
+    std::cout << "Number of frames loaded: " << loader.size() << std::endl << std::endl;
+
+    if (loader.size() == 0)
     {
-        cerr << "No frames were loaded" << endl;
+        std::cerr << "No frames were loaded" << std::endl;
         return -1;
     }
-    cout << "Details of the first frame:" << endl;
-    cout << "Timestamp: ";
-    cout << fixed << setprecision(6) << frames[0].timestamp << endl;
-    cout << "Path: " << frames[0].path << endl;
+    std::cout << "Details of the first frame:" << std::endl;
+    std::cout << "Timestamp: ";
+    std::cout << std::fixed << std::setprecision(6) << loader.getFrame(0).timestamp << std::endl;
+    std::cout << "Path: " << loader.getFrame(0).path << std::endl;
 
+    cv::namedWindow("Dataset Viewer");
 
-    for (const Frame& f : frames)
+    for (size_t i = 0; i < loader.size(); i++)
     {
+        start = cv::getTickCount();
+        const Frame& f = loader.getFrame(i);
         cv::Mat img = cv::imread(f.path);
         if (img.empty())
         {
-            cerr << "ERROR LOADING IMAGE: " << f.path << "POSSIBLY CORRUPTERD" << endl;
+            std::cerr << "ERROR LOADING IMAGE: " << f.path << "POSSIBLY CORRUPTERD" << std::endl;
             return -1;
         }
 
         cv::imshow("Dataset Viewer", img);
+
+        
+        
         int key = cv::waitKey(30);
+
+        end = cv::getTickCount();
+        time_elapsed = (end - start) / cv::getTickFrequency();
+        if (i % 30 == 0)
+        {
+            std::cout << "Time elapsed: " << time_elapsed << std::endl;
+            std::cout << "FPS: " << 1/time_elapsed << std::endl;
+        }
+
         if (key == 27)
         {
             break;
