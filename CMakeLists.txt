@@ -13,3 +13,5 @@ target_link_libraries(test_opencv PRIVATE ${OpenCV_LIBS})
 add_executable(camera_demo src/camera_demo.cpp)
 target_link_libraries(camera_demo PRIVATE ${OpenCV_LIBS})
 
+add_executable(cube_demo src/cube_demo.cpp)
+target_link_libraries(cube_demo PRIVATE ${OpenCV_LIBS})
